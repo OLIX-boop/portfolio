@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "PowerShell(npm install --no-audit --no-fund --loglevel=error 2>&1)",
+      "PowerShell(if \\(Test-Path \"C:\\\\Users\\\\andre\\\\Downloads\\\\little_astronaut.glb\"\\) { New-Item -ItemType Directory -Force -Path \"C:\\\\Users\\\\andre\\\\Desktop\\\\portfolio\\\\public\\\\models\" | Out-Null; Copy-Item \"C:\\\\Users\\\\andre\\\\Downloads\\\\little_astronaut.glb\" \"C:\\\\Users\\\\andre\\\\Desktop\\\\portfolio\\\\public\\\\models\\\\little_astronaut.glb\" -Force; Get-Item \"C:\\\\Users\\\\andre\\\\Desktop\\\\portfolio\\\\public\\\\models\\\\little_astronaut.glb\" | Select-Object Name, @{N='SizeKB';E={[math]::Round\\($_.Length/1KB,1\\)}} | Format-Table -AutoSize } else { Write-Error \"File non trovato in Downloads\" })"
+    ]
+  }
+}

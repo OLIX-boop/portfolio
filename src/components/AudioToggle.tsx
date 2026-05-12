@@ -238,9 +238,11 @@ export default function AudioToggle() {
   useEffect(() => {
     const handleClick = () => playClick();
     const handlePickup = () => playPickup();
+    window.addEventListener('keyup', handleClick);
     window.addEventListener('pointerdown', handleClick);
     window.addEventListener('star:collected', handlePickup);
     return () => {
+      window.removeEventListener('keyup', handleClick);
       window.removeEventListener('pointerdown', handleClick);
       window.removeEventListener('star:collected', handlePickup);
     };

@@ -30,7 +30,16 @@ export default function Astronaut({
   const prevRotation = useRef(rotation);
 
   const { scene } = useGLTF(MODEL_URL);
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  // clone the scene and compute its bounding-box center so we can
+  // position a rotation pivot at the mesh center while keeping the
+  // mesh base aligned with the parent's BASE_Y.
+  const { cloned, center } = useMemo(() => {
+    const clonedScene = scene.clone(true) as THREE.Group;
+    const bbox = new THREE.Box3().setFromObject(clonedScene);
+    const c = new THREE.Vector3();
+    bbox.getCenter(c);
+    return { cloned: clonedScene, center: c };
+  }, [scene]);
 
   useFrame((_state, delta) => {
     if (!groupRef.current) return;
@@ -46,7 +55,7 @@ export default function Astronaut({
       // → quando giri i pianeti, l'astronauta perde controllo
       const scrollDelta = rotation - prevRotation.current;
       if (Math.abs(scrollDelta) > 0.001) {
-        const k = 14;
+        const k = 7;
         driftVel.current.x += (Math.random() - 0.5) * scrollDelta * k;
         driftVel.current.y += (Math.random() - 0.5) * scrollDelta * k;
         driftVel.current.z += (Math.random() - 0.5) * scrollDelta * k;
@@ -76,8 +85,10 @@ export default function Astronaut({
   return (
     <group ref={groupRef} position={[0, BASE_Y, 0]} scale={BASE_SCALE}>
       {/* sub-group per la deriva rotativa (disaccoppiata dal bobbing del padre) */}
-      <group ref={driftRef}>
-        <primitive object={cloned} />
+      {/* pivot the drift around the mesh center while keeping the mesh
+          positioned so its base remains at the parent's origin (BASE_Y) */}
+      <group ref={driftRef} position={[center.x, center.y, center.z]}>
+        <primitive object={cloned} position={[-center.x, -center.y, -center.z]} />
       </group>
 
       {/* key light frontale-destra */}

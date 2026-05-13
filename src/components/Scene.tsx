@@ -4,6 +4,7 @@ import { Stars, Environment } from '@react-three/drei';
 import AestheticSphere from './AestheticSphere';
 import OrbitingCubes from './OrbitingCubes';
 import Astronaut from './Astronaut';
+import FlyingAstronauts from './FlyingAstronauts';
 import { links } from '../data/links';
 
 interface Props {
@@ -170,6 +171,7 @@ export default function Scene({
           onWarpTo={onWarpTo}
           isWarping={isWarping}
         />
+        <FlyingAstronauts isWarping={isWarping} />
         <Environment preset="night" />
       </Suspense>
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Scene from './components/Scene';
 import CustomCursor from './components/CustomCursor';
 import AudioToggle from './components/AudioToggle';
-import MiniPlanet from './components/MiniPlanet';
+import Slingshot from './components/Slingshot';
 import WarpView from './components/WarpView';
 import AboutPanel from './components/AboutPanel';
 import { links } from './data/links';
@@ -140,7 +140,7 @@ export default function App() {
       </footer>
 
       <AudioToggle />
-      <MiniPlanet reducedMotion={reducedMotion} />
+      <Slingshot />
 
       <WarpView link={warpedLink} onClose={() => setWarpedIndex(null)} />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />

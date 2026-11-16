@@ -234,6 +234,14 @@ export default function AudioToggle() {
     }
   };
 
+  // atterraggio dell'astronauta sulla luna: un "tonfo" basso e morbido
+  const playLand = () => {
+    if (!onRef.current) return;
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    pluck(PENTATONIC[0] / 2, ctx.currentTime, 0.12, 0.3, 0.004, 0.3);
+  };
+
   // listener globali: click utente + raccolta stella nel mini-game
   useEffect(() => {
     const handleClick = () => playClick();
@@ -241,10 +249,12 @@ export default function AudioToggle() {
     window.addEventListener('keyup', handleClick);
     window.addEventListener('pointerdown', handleClick);
     window.addEventListener('star:collected', handlePickup);
+    window.addEventListener('moon:land', playLand);
     return () => {
       window.removeEventListener('keyup', handleClick);
       window.removeEventListener('pointerdown', handleClick);
       window.removeEventListener('star:collected', handlePickup);
+      window.removeEventListener('moon:land', playLand);
     };
   }, []);
 
@@ -270,7 +280,7 @@ export default function AudioToggle() {
       type="button"
       className={`audio-toggle ${on ? 'on' : ''}`}
       onClick={toggle}
-      aria-label={on ? 'Disattiva audio ambient' : 'Attiva audio ambient'}
+      aria-label={on ? 'Turn ambient audio off' : 'Turn ambient audio on'}
     >
       <span className="audio-bars" aria-hidden="true">
         <span /><span /><span /><span />

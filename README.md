@@ -1,28 +1,29 @@
 # OLIX-boop · Portfolio
 
-Portfolio personale in **React + TypeScript + Three.js**, deployabile su GitHub Pages.
+Personal portfolio built with **React + TypeScript + Three.js**, deployable to GitHub Pages.
 
-## Cosa fa
+## What it does
 
-- Sfera aesthetic centrale (mesh icosaedrico distorto da un noise GLSL, gradiente viola/rosa/ciano + fresnel iridescente).
-- Anello di cubi 3D che orbitano attorno alla sfera, ognuno è un link cliccabile.
-- La rotella del mouse (o drag su touch, o frecce della tastiera) ruota l'anello e mette a fuoco il link "davanti".
-- Cliccando un cubo, o la card sotto il link in focus, si apre la pagina relativa.
+- A small cartoon-style moon with real craters, maria and rocks.
+- An articulated astronaut (shoulders, elbows, hips, knees) that explores it by hopping in lunar gravity: WASD / arrow keys, or click a spot and it gets there on its own.
+- Every project is a structure on the moon: stop in front of one and its project card opens.
+- Project index grouped by area (`M` key or the "Projects" button) and direct links via hash, e.g. `/#astpack`.
+- Drag to rotate the camera, scroll to zoom, `Space` to jump in place.
 
 ## Stack
 
 - Vite 5 + React 18 + TypeScript
 - `three`, `@react-three/fiber`, `@react-three/drei`
-- Nessun backend: tutto client-side, perfetto per GitHub Pages
+- No backend: everything runs client-side, a good fit for GitHub Pages
 
-## Sviluppo locale
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Aprire `http://localhost:5173`.
+Open `http://localhost:5173`.
 
 ## Build
 
@@ -31,32 +32,32 @@ npm run build
 npm run preview
 ```
 
-## Deploy su GitHub Pages
+## Deploying to GitHub Pages
 
-### Opzione A — GitHub Actions (consigliata)
+### Option A — GitHub Actions (recommended)
 
-Lo workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) si occupa di tutto:
+The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow takes care of everything:
 
-1. Crea un repository (es. `OLIX-boop/portfolio` oppure `OLIX-boop/OLIX-boop.github.io` per un user-site)
+1. Create a repository (e.g. `OLIX-boop/portfolio`, or `OLIX-boop/OLIX-boop.github.io` for a user site)
 2. `git init && git remote add origin <url>`
-3. Push su `main`
-4. In **Settings → Pages → Build and deployment → Source**, scegli **GitHub Actions**
+3. Push to `main`
+4. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**
 
-Al primo push il workflow buildereà e pubblicherà `./dist` su Pages.
+On the first push the workflow builds and publishes `./dist` to Pages.
 
-### Opzione B — Deploy manuale con `gh-pages`
+### Option B — Manual deploy with `gh-pages`
 
 ```bash
 npm run build
 npm run deploy
 ```
 
-Pubblica il contenuto di `dist/` sul branch `gh-pages`. Poi in Pages → Source seleziona `gh-pages` / `/ (root)`.
+This publishes the contents of `dist/` to the `gh-pages` branch. Then in Pages → Source select `gh-pages` / `/ (root)`.
 
-## Path di base
+## Base path
 
-`vite.config.ts` usa `base: './'` per restare portabile sia su user-site (`<user>.github.io`) sia su project-site (`<user>.github.io/<repo>/`). Se serve un percorso fisso, sostituire con `base: '/portfolio/'` (o il nome del repo).
+`vite.config.ts` uses `base: './'` so the build works both as a user site (`<user>.github.io`) and as a project site (`<user>.github.io/<repo>/`). If you need a fixed path, replace it with `base: '/portfolio/'` (or your repo name).
 
-## Personalizzare
+## Customizing
 
-I link mostrati sui cubi sono in [`src/data/links.ts`](src/data/links.ts) — aggiungi, rimuovi o cambia colore liberamente. Il numero di cubi nell'anello è dato dalla lunghezza dell'array.
+Projects live in [`src/data/projects.ts`](src/data/projects.ts): each entry has its text, links, color, the shape of its structure (`kind`) and its position on the moon (`site`). The moon's relief, craters and colors are in [`src/moon/world.ts`](src/moon/world.ts), the astronaut's body is in [`src/moon/astronaut.ts`](src/moon/astronaut.ts), and the hop parameters and poses are in [`src/moon/MoonScene.tsx`](src/moon/MoonScene.tsx).

@@ -5,16 +5,17 @@ import { CONTACT_FORM_ENDPOINT } from '../config';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 const STACK = [
-  'Lua', 'ox_lib', 'JavaScript', 'TypeScript',
-  'React', 'Vue', 'PHP', 'MySQL / MariaDB',
-  'Apache', 'Figma', 'Netlify', 'Three.js',
+  'TypeScript', 'Python', 'C++', 'React / React Native',
+  'Next.js', 'Node.js', 'Cloudflare Workers', 'D1 / SQLite',
+  'FastAPI', 'Three.js', 'ESP32 / Arduino', 'Docker',
+  'Linux / Proxmox', 'Lua',
 ];
 
-const ACHIEVEMENTS = [
-  'YOLO',
-  'Pull Shark',
-  'Quickdraw',
-  'GitHub Pro · Developer Program',
+const AREAS = [
+  'Production software for real businesses',
+  'Developer tooling and LLM-powered automation',
+  'Web, mobile apps and serverless backends',
+  'Firmware, sensors and home automation',
 ];
 
 interface Props {
@@ -34,7 +35,7 @@ export default function AboutPanel({ open, onClose }: Props) {
     const form = e.currentTarget;
     if (!CONTACT_FORM_ENDPOINT) {
       setStatus('error');
-      setErrorMessage('Endpoint non configurato — vedi src/config.ts');
+      setErrorMessage('Endpoint not configured — see src/config.ts');
       return;
     }
     setStatus('sending');
@@ -55,7 +56,7 @@ export default function AboutPanel({ open, onClose }: Props) {
       }
     } catch (err) {
       setStatus('error');
-      setErrorMessage(err instanceof Error ? err.message : 'Errore di rete');
+      setErrorMessage(err instanceof Error ? err.message : 'Network error');
     }
   };
 
@@ -78,7 +79,7 @@ export default function AboutPanel({ open, onClose }: Props) {
           type="button"
           className="about-close"
           onClick={onClose}
-          aria-label="Chiudi"
+          aria-label="Close"
         >
           ×
         </button>
@@ -86,20 +87,30 @@ export default function AboutPanel({ open, onClose }: Props) {
         <header className="about-header">
           <span className="about-eyebrow">OLIX · BOOP · 2026</span>
           <h2>Full Stack Developer</h2>
-          <p className="about-loc">Italia · disponibile per nuove sfide</p>
+          <p className="about-loc">Italy · open to new challenges</p>
+          <a
+            className="about-github"
+            href="https://github.com/OLIX-boop"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            github.com/OLIX-boop →
+          </a>
         </header>
 
         <section className="about-section">
           <h3>About</h3>
           <p>
-            Sviluppo principalmente per <strong>FiveM</strong> con Lua e{' '}
-            <strong>ox_lib</strong> — menu, GPS, ascensori, sistemi di
-            gameplay. Sul versante web costruisco frontend in React/Vue e
-            backend in PHP su MariaDB.
+            I study <strong>Computer Engineering</strong> at Politecnico di
+            Milano and build software that actually gets used: a bakery's
+            self-checkout and loyalty cards, a CLI published on npm, and
+            LLM-powered automation running on my home server.
           </p>
           <p>
-            Progetto più recente: <strong>OLIX REEF</strong>, e-commerce in
-            produzione su <em>olixtests.online</em>.
+            I work across the whole stack: frontends in <strong>React</strong>{' '}
+            and <strong>TypeScript</strong>, backends on Cloudflare Workers and
+            Node, Python for automation, C++ on ESP32 and microcontrollers. I
+            started out writing Lua scripts for FiveM.
           </p>
         </section>
 
@@ -113,16 +124,16 @@ export default function AboutPanel({ open, onClose }: Props) {
         </section>
 
         <section className="about-section">
-          <h3>Achievements</h3>
+          <h3>What I do</h3>
           <ul className="about-list">
-            {ACHIEVEMENTS.map((a) => (
+            {AREAS.map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ul>
         </section>
 
         <section className="about-section">
-          <h3>Contattami</h3>
+          <h3>Get in touch</h3>
           <form className="contact-form" onSubmit={handleSubmit}>
             <label>
               <span>Email</span>
@@ -130,17 +141,17 @@ export default function AboutPanel({ open, onClose }: Props) {
                 type="email"
                 name="email"
                 required
-                placeholder="tu@dominio.com"
+                placeholder="you@domain.com"
                 autoComplete="email"
               />
             </label>
             <label>
-              <span>Messaggio</span>
+              <span>Message</span>
               <textarea
                 name="message"
                 rows={4}
                 required
-                placeholder="Di che progetto vorresti parlare?"
+                placeholder="What project would you like to talk about?"
               />
             </label>
 
@@ -149,10 +160,10 @@ export default function AboutPanel({ open, onClose }: Props) {
               className={`contact-submit status-${status}`}
               disabled={status === 'sending'}
             >
-              {status === 'idle' && 'Invia messaggio →'}
-              {status === 'sending' && 'Invio…'}
-              {status === 'sent' && '✓ Inviato — ti rispondo presto'}
-              {status === 'error' && '✗ Errore'}
+              {status === 'idle' && 'Send message →'}
+              {status === 'sending' && 'Sending…'}
+              {status === 'sent' && '✓ Sent — I’ll get back to you soon'}
+              {status === 'error' && '✗ Error'}
             </button>
 
             {status === 'error' && errorMessage && (
@@ -160,9 +171,9 @@ export default function AboutPanel({ open, onClose }: Props) {
             )}
             {!CONTACT_FORM_ENDPOINT && (
               <span className="contact-hint">
-                ⓘ Form in demo mode — configura{' '}
+                ⓘ Form in demo mode — set{' '}
                 <code>CONTACT_FORM_ENDPOINT</code> in{' '}
-                <code>src/config.ts</code> per attivarlo.
+                <code>src/config.ts</code> to enable it.
               </span>
             )}
           </form>

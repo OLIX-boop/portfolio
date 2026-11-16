@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Scene from './components/Scene';
 import CustomCursor from './components/CustomCursor';
 import AudioToggle from './components/AudioToggle';
-import Slingshot from './components/Slingshot';
-import WarpView from './components/WarpView';
+import ProjectCard from './components/ProjectCard';
+import ProjectIndex from './components/ProjectIndex';
 import AboutPanel from './components/AboutPanel';
-import { links } from './data/links';
+import { projectById, projects } from './data/projects';
+import type { MoonStatus } from './moon/MoonScene';
 
 const KONAMI = [
   'ArrowUp', 'ArrowUp',
@@ -15,15 +16,30 @@ const KONAMI = [
   'b', 'a',
 ];
 
+const hashProject = () => projectById(window.location.hash.slice(1))?.id ?? null;
+
 export default function App() {
-  const [focusedIndex, setFocusedIndex] = useState(0);
-  const [warpedIndex, setWarpedIndex] = useState<number | null>(null);
+  // progetto la cui scheda è aperta (l'astronauta è sulla sua piazzola)
+  const [activeId, setActiveId] = useState<string | null>(null);
+  // richiesta di viaggio: `n` cambia a ogni click, anche sullo stesso progetto
+  const [travel, setTravel] = useState<{ id: string; n: number } | null>(() => {
+    const id = hashProject();
+    return id ? { id, n: 0 } : null;
+  });
+  const [status, setStatus] = useState<MoonStatus>({ nearest: null, hops: 0 });
+  // la scena segnala il primo stato appena modello e luna sono pronti
+  const [ready, setReady] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
   const [altScheme, setAltScheme] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const focused = links[focusedIndex] ?? links[0];
-  const warpedLink = warpedIndex !== null ? links[warpedIndex] ?? null : null;
+  const active = projectById(activeId);
+  const nearest = projectById(status.nearest);
+
+  const travelTo = useCallback((id: string) => {
+    setTravel((t) => ({ id, n: (t?.n ?? 0) + 1 }));
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,45 +49,62 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // se qualcuno cambia l'hash a mano (o usa un link interno) si viaggia lì
+  useEffect(() => {
+    const onHash = () => {
+      const id = hashProject();
+      if (id) travelTo(id);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [travelTo]);
+
+  // link condivisibile: l'hash dell'URL segue il progetto aperto
+  useEffect(() => {
+    if (!activeId && !window.location.hash) return;
+    const url = activeId
+      ? `#${activeId}`
+      : window.location.pathname + window.location.search;
+    window.history.replaceState(null, '', url);
+  }, [activeId]);
+
   useEffect(() => {
     let buffer: string[] = [];
     const onKey = (e: KeyboardEvent) => {
-      // Escape: chiude warp / about
       if (e.key === 'Escape') {
-        if (warpedIndex !== null) setWarpedIndex(null);
-        else if (aboutOpen) setAboutOpen(false);
+        if (aboutOpen) setAboutOpen(false);
+        else if (indexOpen) setIndexOpen(false);
+        else if (activeId) setActiveId(null);
         return;
       }
-      // Enter: in warp apre il link; altrimenti apre il focus corrente
-      if (e.key === 'Enter') {
-        if (warpedLink) {
-          window.open(warpedLink.url, '_blank', 'noopener,noreferrer');
-        } else if (!aboutOpen) {
-          setWarpedIndex(focusedIndex);
-        }
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Enter' && active && el?.tagName !== 'BUTTON' && el?.tagName !== 'A') {
+        window.open(active.links[0].url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (e.key.toLowerCase() === 'm' && !aboutOpen) {
+        setIndexOpen((o) => !o);
         return;
       }
       buffer.push(e.key);
       if (buffer.length > KONAMI.length) buffer.shift();
-      if (
-        buffer.length === KONAMI.length &&
-        buffer.every((k, i) => k === KONAMI[i])
-      ) {
+      if (buffer.length === KONAMI.length && buffer.every((k, i) => k === KONAMI[i])) {
         setAltScheme((s) => !s);
         buffer = [];
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [focused, warpedLink, warpedIndex, aboutOpen, focusedIndex]);
+  }, [active, activeId, aboutOpen, indexOpen]);
 
   useEffect(() => {
     document.body.classList.toggle('scheme-alt', altScheme);
   }, [altScheme]);
 
   useEffect(() => {
-    document.body.classList.toggle('warped', warpedIndex !== null);
-  }, [warpedIndex]);
+    document.body.classList.toggle('card-open', activeId !== null);
+  }, [activeId]);
 
   useEffect(() => {
     document.body.classList.toggle('about-open', aboutOpen);
@@ -81,54 +114,59 @@ export default function App() {
     <div className="app">
       <CustomCursor />
       <Scene
-        focusedIndex={focusedIndex}
-        onFocusChange={setFocusedIndex}
+        travel={travel}
+        activeId={activeId}
+        locked={aboutOpen}
         reducedMotion={reducedMotion}
         altScheme={altScheme}
-        onWarpTo={setWarpedIndex}
-        warpedIndex={warpedIndex}
+        onArrive={setActiveId}
+        onStatus={(s) => {
+          setStatus(s);
+          setReady(true);
+        }}
       />
+
+      <div className={`moon-loading ${ready ? 'done' : ''}`} aria-hidden={ready}>
+        <span className="spinner" />
+        Landing on the moon…
+      </div>
 
       <header className="header">
         <span className="brand">PORTFOLIO · 2026</span>
         <h1 className="name">OLIX-boop</h1>
-        <span className="role">Full Stack Developer · Italia</span>
-        <button
-          type="button"
-          className="about-trigger"
-          onClick={() => setAboutOpen(true)}
-        >
-          Info · Contatti →
-        </button>
+        <span className="role">Full Stack Developer · Computer Engineering @ PoliMi</span>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="about-trigger"
+            onClick={() => setIndexOpen((o) => !o)}
+          >
+            Projects · {String(projects.length - 1).padStart(2, '0')}
+          </button>
+          <button type="button" className="about-trigger" onClick={() => setAboutOpen(true)}>
+            About · Contact →
+          </button>
+        </div>
       </header>
 
-      <div className="ticker">
-        <span className="label">FOCUS</span>
-        <span className="current">{focused.label}</span>
-        <span className="index">
-          {String(focusedIndex + 1).padStart(2, '0')} / {String(links.length).padStart(2, '0')}
-        </span>
-      </div>
-
-      <a
-        href={focused.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="focus-card"
-        key={focused.id}
-        onClick={(e) => {
-          // su click apre il warp invece del link diretto
-          e.preventDefault();
-          setWarpedIndex(focusedIndex);
-        }}
-      >
-        {focused.description}
-        <span className="arrow">→</span>
-      </a>
+      {nearest && !active && (
+        <button type="button" className="ticker" onClick={() => travelTo(nearest.id)}>
+          <span className="label">NEAREST</span>
+          <span className="current">{nearest.label}</span>
+          <span className="index">
+            {status.hops === 0
+              ? 'you are here · open →'
+              : `${status.hops} ${status.hops === 1 ? 'hop' : 'hops'} · go →`}
+          </span>
+        </button>
+      )}
 
       <div className="hint">
         <span className="icon" />
-        <span>Scrolla · Trascina · 1-8 · Click · Enter</span>
+        <span className="hint-desktop">
+          WASD: hop · Click: go there · Drag: rotate · Wheel: zoom
+        </span>
+        <span className="hint-touch">Tap anywhere to hop there · Drag to rotate</span>
       </div>
 
       <footer className="footer">
@@ -136,13 +174,21 @@ export default function App() {
           <span className="dot" />
           AVAILABLE FOR WORK
         </span>
-        <span>Lua · JS · React · Vue · PHP</span>
+        <span>TypeScript · Python · C++ · React</span>
       </footer>
 
       <AudioToggle />
-      <Slingshot />
 
-      <WarpView link={warpedLink} onClose={() => setWarpedIndex(null)} />
+      <ProjectIndex
+        open={indexOpen}
+        activeId={activeId}
+        onClose={() => setIndexOpen(false)}
+        onPick={(id) => {
+          travelTo(id);
+          setIndexOpen(false);
+        }}
+      />
+      <ProjectCard project={active} onClose={() => setActiveId(null)} />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
